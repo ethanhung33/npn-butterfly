@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarise npn_canon_prof per-function stage times (NPN_PROF_OUT files).
 
-usage: summ_prof.py data/prof/<name>.txt ...
+usage: analysis/summ_prof.py data/prof/<name>.txt ...
 For each file: stage shares over all functions, over the slowest 10% and 1%, and how many
 functions each stage dominates.
 """

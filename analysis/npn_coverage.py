@@ -1,4 +1,4 @@
-# npn_coverage.py COUNTS HASHES: COUNTS has, per unique function, the number of cuts with that
+# analysis/npn_coverage.py COUNTS HASHES: COUNTS has, per unique function, the number of cuts with that
 # function (gen_big with GEN_BIG_COUNTS); HASHES has the exact NPN canonical-form hash of the same
 # functions in the same order (npn_canon with NPN_HASH_OUT). Prints the exact class count and how
 # many classes cover 50/75/90% of all cuts (greedy by class size, as classes_for_coverage in

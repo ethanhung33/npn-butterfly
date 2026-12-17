@@ -1,10 +1,10 @@
 #!/bin/bash
 # Throughput curve: fixed thread count (default 16), growing number of random functions
 # (NPN_SAMPLE=count,seed; seed = rep, CPU and GPU see the same subset).  One job at a time.
-# Output: "impl dataset functions rep wall_s" after a machine header; summarise with summ_tput.py.
-#   usage: THREADS=16 ./throughput.sh OUT.txt [REPS]
+# Output: "impl dataset functions rep wall_s" after a machine header; summarise with analysis/summ_tput.py.
+#   usage: THREADS=16 scripts/throughput.sh OUT.txt [REPS]
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 OUT=$1
 REPS=${2:-3}
 T=${THREADS:-16}

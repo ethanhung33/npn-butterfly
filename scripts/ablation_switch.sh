@@ -1,8 +1,8 @@
 #!/bin/bash
 # Ablation with the switches of the current build (no git history needed).  One job at a time.
 # Output: "label impl dataset threads rep wall_s hash" (hash vs data/gpu/<dataset>.cpu.hash) after a
-# machine header; summarise with summ_ablation.py.
-#   usage: ./ablation_switch.sh OUT.txt [REPS]
+# machine header; summarise with analysis/summ_ablation.py.
+#   usage: scripts/ablation_switch.sh OUT.txt [REPS]
 # Leave-one-out (full system minus one optimisation):
 #   full            all optimisations
 #   -alloc          NPN_ABL_ALLOC: original per-function table construction (no reuse)
@@ -21,7 +21,7 @@
 #   step0 batch 1, no overlap, sequential enumeration, copy-based symmetry; step1 +batches;
 #   step2 +overlap; step3 +parallel enumeration; step4 +word-level symmetry; step5 +tied-phase pruning (= full)
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 OUT=$1
 REPS=${2:-3}
 DATA=${DATA:-"data/epfl_tt_16.txt data/big/sample_18.bin data/big/sample_20.bin"}

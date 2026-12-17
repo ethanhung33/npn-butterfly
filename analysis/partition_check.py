@@ -1,4 +1,4 @@
-# partition_check.py A B: A and B list one class label per function (same function order, one
+# analysis/partition_check.py A B: A and B list one class label per function (same function order, one
 # per line; any token, e.g. ABC canonical truth table or our canonical-form hash; with several
 # files per side, join them with commas in file order). Checks that the two labelings induce the
 # same partition, i.e. label_A <-> label_B is a bijection. Stronger than equal class counts.

@@ -8,6 +8,22 @@ et al. is affordable for every function. Functions are canonicalized in parallel
 same canonical forms, function by function. There is no limit on the number of inputs; the paper
 measures 6 to 20.
 
+## Repository layout
+
+```
+src/          our canonicalizer (npn_canon.cpp; GPU part npn_gpu.cu/.h), benchmark generators
+              (gen_tt, gen_big, gen_classes), exhaustive reference for 2-5 inputs (small_ref),
+              helpers (npn_ties, bdd_size)
+baselines/    ABC patch (ABC -A 11, INF, INF+) and the Abdollahi & Pedram reimplementation
+scripts/      measurement scripts (one job at a time; machine header in every output file)
+analysis/     summaries and post-processing of the measurement outputs
+plots/        figures of the paper
+data/         our raw results behind every number in the paper (inputs are regenerated)
+Makefile, setup_third_party.sh, gen_data.sh   build, third-party code, benchmark inputs
+```
+
+Run every command from the repository root. `make` puts the binaries there (`./npn_canon`, ...).
+
 ## 1. Hardware and environment used in the paper
 
 | | |
@@ -37,7 +53,7 @@ Third-party code is not redistributed here:
   mockturtle and kitty headers and the 20 EPFL benchmark AIGs. Its benchmark generation is the
   basis of `gen_tt`.
 - **ABC** (https://github.com/berkeley-abc/abc, commit `95fa450`) is the baseline.
-  `abc-npn-per-function-timing.patch` adds:
+  `baselines/abc-npn-per-function-timing.patch` adds:
   - per-function timing (`ABC_NPN_TIMES=file`) and canonical-form output (`ABC_NPN_CANON=file`);
   - the butterfly variant of phase recording (`NPN_FAST=1`; `NPN_FAST=2` runs both versions and
     aborts on any difference) and forced κt (`NPN_FORCE_CA=1`);
@@ -96,27 +112,27 @@ below. The `eda41_*` names refer to our server.
 
 | Paper | Command (our output) |
 |---|---|
-| Correctness (§6.2), 6–16 inputs vs. ABC | `./partition_runs.sh log.txt` (`data/partition/`); compares partitions with `partition_check.py` |
+| Correctness (§6.2), 6–16 inputs vs. ABC | `scripts/partition_runs.sh log.txt` (`data/partition/`); compares partitions with `analysis/partition_check.py` |
 | Correctness, 2–5 inputs vs. exhaustive search | `small_ref` and `npn_canon` hashes (`data/small/`) |
 | Correctness, invariance at 18/20 inputs | `./npn_canon --test data/big/all_20.bin -1 3` (`-1`: all functions) (`data/sweep/eda41_invariance_*.txt`) |
 | CPU vs. GPU, per function | `NPN_HASH_OUT=...` for both, compared with `data/gpu/<set>.cpu.hash` |
-| Table 1, Fig. 1 (ABC long tail) | `./baseline_zhang.sh 16 stock` (`data/zhang/stock_16.*`); `python3 sim_sched.py` |
-| Table 2 (stage profile) | `OMP_NUM_THREADS=1 NPN_PROF_OUT=p.txt ./npn_canon_prof FILE`; `python3 summ_prof.py p.txt` (`data/prof/v2/`) |
-| Table 3 (vs. ABC, INF, INF+) | `./baseline_zhang.sh 16 "stock inf infpb"` (`data/zhang/`); simulated 16-thread times with `sim_sched.py` |
-| Table 4 (6–16 inputs) | `./small_sizes.sh OUT 3` (`data/sweep/eda41_small_sizes_*.txt`) |
-| Table 5, Fig. 4 (strong scaling) | `DATA="data/epfl_tt_16.txt data/big/all_18.bin data/big/all_20.bin" ./sweep_threads.sh OUT 3 1 2 4 8 16`, then `... 32 48 64` (`data/sweep/eda41_rtx5090_v2*.txt`, `scale_big_32_64.txt`) |
-| Weak scaling (§6.5) | `./weak_scaling.sh OUT 3` (`data/sweep/eda41_rtx5090_v2_weak.txt`) |
-| Fig. 5, Table 10 (throughput) | `THREADS=16 ./throughput.sh OUT 3` (`data/sweep/eda41_rtx5090_v2_tput.txt`) |
-| Cost-sorted order (§6.5) | `python3 reorder.py data/big/all_20.bin PROF.txt sorted.bin cand` (`data/sweep/eda41_rtx5090_order20.txt`) |
-| Table 6, Table 9 (ablations) | `./ablation_switch.sh OUT 3`; `python3 summ_ablation.py OUT` (`data/sweep/eda41_rtx5090_v2_ablation.txt`) |
+| Table 1, Fig. 1 (ABC long tail) | `scripts/baseline_zhang.sh 16 stock` (`data/zhang/stock_16.*`); `python3 analysis/sim_sched.py` |
+| Table 2 (stage profile) | `OMP_NUM_THREADS=1 NPN_PROF_OUT=p.txt ./npn_canon_prof FILE`; `python3 analysis/summ_prof.py p.txt` (`data/prof/v2/`) |
+| Table 3 (vs. ABC, INF, INF+) | `scripts/baseline_zhang.sh 16 "stock inf infpb"` (`data/zhang/`); simulated 16-thread times with `analysis/sim_sched.py` |
+| Table 4 (6–16 inputs) | `scripts/small_sizes.sh OUT 3` (`data/sweep/eda41_small_sizes_*.txt`) |
+| Table 5, Fig. 4 (strong scaling) | `DATA="data/epfl_tt_16.txt data/big/all_18.bin data/big/all_20.bin" scripts/sweep_threads.sh OUT 3 1 2 4 8 16`, then `... 32 48 64` (`data/sweep/eda41_rtx5090_v2*.txt`, `scale_big_32_64.txt`) |
+| Weak scaling (§6.5) | `scripts/weak_scaling.sh OUT 3` (`data/sweep/eda41_rtx5090_v2_weak.txt`) |
+| Fig. 5, Table 10 (throughput) | `THREADS=16 scripts/throughput.sh OUT 3` (`data/sweep/eda41_rtx5090_v2_tput.txt`) |
+| Cost-sorted order (§6.5) | `python3 analysis/reorder.py data/big/all_20.bin PROF.txt sorted.bin cand` (`data/sweep/eda41_rtx5090_order20.txt`) |
+| Table 6, Table 9 (ablations) | `scripts/ablation_switch.sh OUT 3`; `python3 analysis/summ_ablation.py OUT` (`data/sweep/eda41_rtx5090_v2_ablation.txt`) |
 | Table 7 (GPU time split) | printed by `npn_canon_gpu` at the end of each run ("gpu pipelined: ... host: ... gpu: ...") |
-| Table 11 (chunk size) | `THREADS="16 64" ./chunk_sweep.sh OUT 3` (`data/sweep/eda41_chunk.txt`) |
-| MCNC (§6.3) | `npn_canon` and `baseline_zhang.sh` on the MCNC set (`data/mcnc/`) |
-| Class coverage at 18/20 inputs (§6.8) | `GEN_BIG_COUNTS=c.txt ./gen_big ...`, `NPN_HASH_OUT`, `python3 npn_coverage.py` (`data/classes/exact/`) |
+| Table 11 (chunk size) | `THREADS="16 64" scripts/chunk_sweep.sh OUT 3` (`data/sweep/eda41_chunk.txt`) |
+| MCNC (§6.3) | `npn_canon` and `scripts/baseline_zhang.sh` on the MCNC set (`data/mcnc/`) |
+| Class coverage at 18/20 inputs (§6.8) | `GEN_BIG_COUNTS=c.txt ./gen_big ...`, `NPN_HASH_OUT`, `python3 analysis/npn_coverage.py` (`data/classes/exact/`) |
 | Appendix C (Abdollahi & Pedram) | `./abdollahi FILE [max] [leafCap]` |
 | Figures | `python3 plots/make_figs.py` (Figs. 1, 4, 5) and `plots/make_tikz.py` (diagrams), written to `figs/` |
 
-`rerun_pruning.sh` runs the main measurements in sequence. It takes about 2 hours on our machine.
+`scripts/rerun_pruning.sh` runs the main measurements in sequence. It takes about 2 hours on our machine.
 
 ## 6. Switches
 
@@ -140,11 +156,11 @@ turns a switch on. The default is the full system.
 
 | File | Purpose |
 |---|---|
-| `gen_classes.cpp` | Lower and upper bounds on the NPN class count over all cuts (Walsh invariant / semi-canonical form) |
-| `npn_ties.cpp`, `summ_ties.py` | Estimates the candidate count of ABC's κt path |
-| `bdd_size.cpp` | BDD sizes of cut functions |
-| `bin2hex.py` | Extracts functions from a `.bin` file as hex |
-| `summ_*.py`, `weak_work.py` | Summaries of the measurement outputs |
+| `src/gen_classes.cpp` | Lower and upper bounds on the NPN class count over all cuts (Walsh invariant / semi-canonical form) |
+| `src/npn_ties.cpp`, `analysis/summ_ties.py` | Estimates the candidate count of ABC's κt path |
+| `src/bdd_size.cpp` | BDD sizes of cut functions |
+| `analysis/bin2hex.py` | Extracts functions from a `.bin` file as hex |
+| `analysis/summ_*.py`, `analysis/weak_work.py` | Summaries of the measurement outputs |
 
 ## License
 

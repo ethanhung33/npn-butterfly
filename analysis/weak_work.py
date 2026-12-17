@@ -5,7 +5,7 @@ Re-creates NPN_SAMPLE (std::mt19937_64 + partial Fisher-Yates, as in npn_canon.c
 single-thread per-function times of npn_canon_prof (data/prof/<dataset>.txt) over each subset.
 ideal = work / threads; ratio = measured CPU wall / ideal (1.0 = no parallel overhead).
 
-usage: weak_work.py WEAK.txt
+usage: analysis/weak_work.py WEAK.txt
 """
 import statistics
 import sys

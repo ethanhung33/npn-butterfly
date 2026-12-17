@@ -3,7 +3,7 @@
 CPU speedup over 1 thread, and GPU speedup over CPU at the same thread count and over CPU 16 threads.
 With --weak (weak_scaling.sh output): functions per run and weak-scaling efficiency T(1) / T(p).
 
-usage: summ_sweep.py [--weak] SWEEP.txt
+usage: analysis/summ_sweep.py [--weak] SWEEP.txt
 """
 import statistics
 import sys

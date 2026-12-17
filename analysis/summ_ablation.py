@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarise ablation_run.sh output: median wall per (label, impl, dataset, threads) and hash status.
 
-usage: summ_ablation.py ABL.txt
+usage: analysis/summ_ablation.py ABL.txt
 """
 import statistics
 import sys

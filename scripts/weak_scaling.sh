@@ -3,10 +3,10 @@
 # CPU and GPU runs of one rep see the same subset).  W = 4000 for the 16-input set and 180 for the
 # 3,000-function 18/20-input samples (16 threads use 2,880).  One job at a time.
 # Output: "impl dataset threads rep wall_s functions", after a machine header; summarise with
-#   python3 summ_sweep.py --weak OUT.txt
-#   usage: ./weak_scaling.sh OUT.txt [REPS] [THREADS...]
+#   python3 analysis/summ_sweep.py --weak OUT.txt
+#   usage: scripts/weak_scaling.sh OUT.txt [REPS] [THREADS...]
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 OUT=$1
 REPS=${2:-3}
 shift 2 2>/dev/null

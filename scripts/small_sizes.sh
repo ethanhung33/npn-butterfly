@@ -4,7 +4,7 @@
 # ABC testnpn -A 11 (stock, single-threaded; skipped for K=16, which takes ~20 min per run).
 # One job at a time. Output lines: "impl K threads rep wall_s classes". Summarise with summ_small.py.
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 OUT=$1; REPS=${2:-3}; shift 2 2>/dev/null
 KS=${*:-6 8 10 12 14 16}
 ABC=third_party/abc/abc

@@ -1,10 +1,10 @@
 #!/bin/bash
 # Chunk-size sweep of the CPU dynamic schedule (NPN_CHUNK), plus static for reference.
 # Output: one line per run, "dataset threads chunk rep wall_s", after a machine header.
-#   usage: ./chunk_sweep.sh OUT.txt [REPS] [DATA]
+#   usage: scripts/chunk_sweep.sh OUT.txt [REPS] [DATA]
 # THREADS="16 64" and CHUNKS="1 4 16 64 256 1024" override the defaults.
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 OUT=$1
 REPS=${2:-3}
 DATA=${3:-data/epfl_tt_16.txt}

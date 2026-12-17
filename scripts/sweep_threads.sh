@@ -1,13 +1,13 @@
 #!/bin/bash
 # Thread sweep: npn_canon (CPU) and npn_canon_gpu (GPU + host threads), 1..16 threads, REPS runs each,
 # one job at a time.  Output: one line per run, "impl dataset threads rep wall_s", after a header
-# describing the machine.  Summarise with summ_sweep.py.
-#   usage: ./sweep_threads.sh OUT.txt [REPS] [THREADS...]
+# describing the machine.  Summarise with analysis/summ_sweep.py.
+#   usage: scripts/sweep_threads.sh OUT.txt [REPS] [THREADS...]
 # DATA="f1 f2 ..." overrides the inputs; SINGLE_REPS=k runs the single-thread CPU case only in the
 # first k reps (long runs; earlier 3-rep spreads were < 4%).
 # GPU index: CUDA_VISIBLE_DEVICES (default 0).  Stop with Ctrl-C; partial output is kept.
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 OUT=$1
 REPS=${2:-3}
 shift 2 2>/dev/null

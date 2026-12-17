@@ -1,4 +1,4 @@
-# sim_sched.py LABEL FILE COL SCALE [FILE...]: greedy dynamic list scheduling in file order
+# analysis/sim_sched.py LABEL FILE COL SCALE [FILE...]: greedy dynamic list scheduling in file order
 import sys, heapq
 label, col, scale, files = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), sys.argv[4:]
 ts = [float(l.split()[col]) * scale for f in files for l in open(f) if l.strip()]

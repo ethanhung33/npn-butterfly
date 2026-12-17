@@ -9,9 +9,9 @@
 # Writes data/zhang/<mode>_<K>.log (ABC summary, wall time, machine header) and .times
 # (per-function ns and stage times, ABC_NPN_TIMES).  NPN_FAST is NOT set (the baseline is the
 # published algorithm, without our butterfly).
-#   usage: ./baseline_zhang.sh K "mode ..."      e.g. ./baseline_zhang.sh 16 "stock infp"
+#   usage: scripts/baseline_zhang.sh K "mode ..."      e.g. scripts/baseline_zhang.sh 16 "stock infp"
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 K=$1; MODES=$2
 ABC=third_party/abc/abc
 mkdir -p data/zhang
@@ -21,7 +21,7 @@ for m in $MODES; do
   {
     echo "# mode $m ($E)  file data/epfl_tt_$K.txt  host $(hostname)  start $(date -Iseconds)"
     echo "# cpu $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//')  load_before $(cut -d' ' -f1-3 /proc/loadavg)"
-    echo "# abc $(git -C third_party/abc log --oneline -1)  + abc-npn-per-function-timing.patch"
+    echo "# abc $(git -C third_party/abc log --oneline -1)  + baselines/abc-npn-per-function-timing.patch"
   } > $out.log
   env -u NPN_FAST $E ABC_NPN_TIMES=$out.times /usr/bin/time -f "# wall %e s, maxrss %M KB" $ABC -c "testnpn -A 11 data/epfl_tt_$K.txt" >> $out.log 2>&1
   echo "# end $(date -Iseconds)  load_after $(cut -d' ' -f1-3 /proc/loadavg)" >> $out.log

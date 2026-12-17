@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Data figures for the paper (vector PDF, ACM single-column width) -> paper/figs/.
 
-    cd experiments/npn && python3 plots/make_figs.py          # needs matplotlib + numpy
+    python3 plots/make_figs.py     (from the repository root; needs matplotlib + numpy)
 
 Each figure is skipped with a message when its input files are missing, so the script can run
 at any time and picks up new data as it arrives. Inputs (edit the paths below after re-runs):

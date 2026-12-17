@@ -2,7 +2,7 @@
 """Summarise throughput.sh output: median wall per (dataset, functions), functions per second for
 CPU and GPU, and the GPU/CPU ratio.
 
-usage: summ_tput.py TPUT.txt
+usage: analysis/summ_tput.py TPUT.txt
 """
 import statistics
 import sys

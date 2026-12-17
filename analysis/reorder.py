@@ -1,4 +1,4 @@
-# reorder.py IN.bin PROF.txt OUT.bin KEY  -- KEY: enum (col 9) or cand (col 1); heaviest first
+# analysis/reorder.py IN.bin PROF.txt OUT.bin KEY  -- KEY: enum (col 9) or cand (col 1); heaviest first
 import sys, struct, mmap
 inp, prof, out, key = sys.argv[1:5]
 col = {"enum": 9, "cand": 1}[key]

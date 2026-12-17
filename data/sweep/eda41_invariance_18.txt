@@ -1,0 +1,7 @@
+# host eda41  date 2026-12-04T10:55:45+08:00
+# cpu  AMD EPYC 9755 128-Core Processor
+# binary: npn_canon.cpp @ 06bdcc4, g++ 14 -O3 -march=native -fopenmp, OMP_NUM_THREADS=1
+# cmd: npn_canon --test data/big/all_18.bin -1 3  (all functions, 3 random NPN transforms each, seed 2026)
+# load 5.66 3.20 1.92
+n=18 functions=70162 reps=3 mismatches=0
+# exit 0  wall 402 s  end 2026-12-04T11:02:36+08:00

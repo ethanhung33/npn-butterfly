@@ -1,0 +1,7 @@
+# mode infp (NPN_INF=2)  file data/epfl_tt_16.txt  host eda41  start 2026-11-19T16:28:01+08:00
+# cpu AMD EPYC 9755 128-Core Processor  load_before 6.48 6.14 6.37
+# abc 95fa450 Improvements to sprove  + experiments/npn/abc-npn-per-function-timing.patch
+======== ABC command line "testnpn -A 11 data/epfl_tt_16.txt"
+Applying new cost-aware exact algorithm    to    66993 funcs of 16 vars...  Classes =    38402  Time =  2431.61 sec
+# wall 2434.75 s, maxrss 2641328 KB
+# end 2026-11-19T17:08:35+08:00  load_after 9.91 6.58 6.69

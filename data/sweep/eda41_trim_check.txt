@@ -1,0 +1,39 @@
+# trim check: data/big/sample_18.bin, OMP_NUM_THREADS=16
+# host eda41  date 2026-11-19T15:13:17+08:00  glibc ldd (GNU libc) 2.28
+# load_before 5.33 5.87 5.76
+# version malloc rep wall minor_faults
+original default 1 0.607 1725006
+replica default 1 0.841 2495257
+full default 1 0.284 33316
+original notrim 1 0.341 1090
+replica notrim 1 0.342 1166
+full notrim 1 0.282 1225
+original default 2 0.595 1699677
+replica default 2 0.905 2759018
+full default 2 0.283 32637
+original notrim 2 0.340 1069
+replica notrim 2 0.341 931
+full notrim 2 0.280 1163
+original default 3 0.531 1431864
+replica default 3 0.854 2511946
+full default 3 0.284 33639
+original notrim 3 0.341 1157
+replica notrim 3 0.340 890
+full notrim 3 0.280 897
+# strace -c -f (original, default malloc)
+#   % time     seconds  usecs/call     calls    errors syscall
+#    74.69    2.785816        2009      1386           madvise
+#    22.26    0.830194         370      2241           brk
+#     2.16    0.080464         618       130           mprotect
+#     0.53    0.019777         395        50           munmap
+#     0.37    0.013679         179        76           mmap
+#   100.00    3.729930         960      3883           total
+# strace -c -f (replica, default malloc)
+#   % time     seconds  usecs/call     calls    errors syscall
+#    79.85    6.760209        3092      2186           madvise
+#    18.49    1.565561         648      2413           brk
+#     1.20    0.101344         723       140           mprotect
+#     0.32    0.026930         561        48           munmap
+#     0.14    0.012052         160        75           mmap
+#   100.00    8.466096        1741      4862           total
+# load_after 7.96 6.42 5.94

@@ -1,0 +1,7 @@
+# mode stock (X=1) file data/mcnc/mcnc_tt_16.txt host eda41 start 2026-12-08T21:06:56+08:00
+# cpu AMD EPYC 9755 128-Core Processor load_before 58.27 97.92 99.70
+# abc 95fa450 Improvements to sprove + abc-npn-per-function-timing.patch
+======== ABC command line "testnpn -A 11 data/mcnc/mcnc_tt_16.txt"
+Applying new cost-aware exact algorithm    to    11485 funcs of 16 vars...  Classes =     9898  Time =   255.63 sec
+# wall 256.18 s, maxrss 533896 KB
+# end 2026-12-08T21:11:12+08:00 load_after 61.06 79.36 91.54

@@ -1,0 +1,15 @@
+# partition_runs.sh 2026-11-21T13:33:09+08:00 host=eda42 load=16.18 19.67 20.39
+# ABC: testnpn -A 11, ABC_NPN_CANON (stock, NPN_FAST unset); ours: npn_canon, OMP_NUM_THREADS=16
+## K=14 load=16.18 19.67 20.39
+======== ABC command line "testnpn -A 11 data/epfl_tt_14.txt"
+Applying new cost-aware exact algorithm    to    63054 funcs of 14 vars...  Classes =    33724  Time =    93.16 sec
+# abc wall 93.95 s
+exact n=14 functions=63054 classes=33724 threads=16 sched=dynamic wall=0.432s cpu_sum=6.845s avg=108.6us max=3.9ms phaseReps/f=839.6 tied/f=1.39 cand/f=1.40 maxCand=192 parEnum=2 abl=none
+functions=63054 classes A=33724 B=33724 conflicts=0 SAME PARTITION
+## K=16 load=21.69 20.71 20.72
+======== ABC command line "testnpn -A 11 data/epfl_tt_16.txt"
+Applying new cost-aware exact algorithm    to    66993 funcs of 16 vars...  Classes =    38402  Time =  1148.18 sec
+# abc wall 1152.36 s
+exact n=16 functions=66993 classes=38402 threads=16 sched=dynamic wall=1.531s cpu_sum=24.311s avg=362.9us max=19.6ms phaseReps/f=2338.8 tied/f=1.41 cand/f=1.44 maxCand=384 parEnum=16 abl=none
+functions=66993 classes A=38402 B=38402 conflicts=0 SAME PARTITION
+# done 2026-11-21T13:54:01+08:00

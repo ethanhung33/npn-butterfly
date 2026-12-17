@@ -1,0 +1,99 @@
+# weak scaling, functions per thread: data/epfl_tt_16.txt:4000 data/big/all_18.bin:4000 data/big/all_20.bin:4000
+# host eda41  date 2026-11-21T17:11:27+08:00
+# cpu AMD EPYC 9755 128-Core Processor  logical_cpus 256
+# gpu NVIDIA GeForce RTX 5090, 610.57.04, 32607 MiB
+# nvcc Build cuda_13.1.r13.1/compiler.37061995_0
+# g++ g++ (GCC) 14.2.1 20250110 (Red Hat 14.2.1-7)
+# load_before 22.89 21.16 22.67
+# impl dataset threads rep wall_s functions
+npn_canon epfl_tt_16 1 1 1.462 4000
+npn_canon_gpu epfl_tt_16 1 1 0.103 4000
+npn_canon epfl_tt_16 2 1 1.443 8000
+npn_canon_gpu epfl_tt_16 2 1 0.119 8000
+npn_canon epfl_tt_16 4 1 1.521 16000
+npn_canon_gpu epfl_tt_16 4 1 0.141 16000
+npn_canon epfl_tt_16 8 1 1.525 32000
+npn_canon_gpu epfl_tt_16 8 1 0.167 32000
+npn_canon epfl_tt_16 16 1 1.544 64000
+npn_canon_gpu epfl_tt_16 16 1 0.215 64000
+npn_canon all_18 1 1 5.803 4000
+npn_canon_gpu all_18 1 1 0.372 4000
+npn_canon all_18 2 1 5.858 8000
+npn_canon_gpu all_18 2 1 0.407 8000
+npn_canon all_18 4 1 5.793 16000
+npn_canon_gpu all_18 4 1 0.437 16000
+npn_canon all_18 8 1 5.711 32000
+npn_canon_gpu all_18 8 1 0.515 32000
+npn_canon all_18 16 1 5.717 64000
+npn_canon_gpu all_18 16 1 0.979 64000
+npn_canon all_20 1 1 22.748 4000
+npn_canon_gpu all_20 1 1 1.933 4000
+npn_canon all_20 2 1 22.429 8000
+npn_canon_gpu all_20 2 1 2.117 8000
+npn_canon all_20 4 1 22.768 16000
+npn_canon_gpu all_20 4 1 2.930 16000
+npn_canon all_20 8 1 22.825 32000
+npn_canon_gpu all_20 8 1 4.344 32000
+npn_canon all_20 16 1 23.423 64000
+npn_canon_gpu all_20 16 1 8.912 64000
+npn_canon epfl_tt_16 1 2 1.484 4000
+npn_canon_gpu epfl_tt_16 1 2 0.100 4000
+npn_canon epfl_tt_16 2 2 1.527 8000
+npn_canon_gpu epfl_tt_16 2 2 0.118 8000
+npn_canon epfl_tt_16 4 2 1.530 16000
+npn_canon_gpu epfl_tt_16 4 2 0.140 16000
+npn_canon epfl_tt_16 8 2 1.538 32000
+npn_canon_gpu epfl_tt_16 8 2 0.167 32000
+npn_canon epfl_tt_16 16 2 1.543 64000
+npn_canon_gpu epfl_tt_16 16 2 0.208 64000
+npn_canon all_18 1 2 5.711 4000
+npn_canon_gpu all_18 1 2 0.363 4000
+npn_canon all_18 2 2 5.692 8000
+npn_canon_gpu all_18 2 2 0.401 8000
+npn_canon all_18 4 2 5.689 16000
+npn_canon_gpu all_18 4 2 0.454 16000
+npn_canon all_18 8 2 5.685 32000
+npn_canon_gpu all_18 8 2 0.560 32000
+npn_canon all_18 16 2 5.747 64000
+npn_canon_gpu all_18 16 2 0.981 64000
+npn_canon all_20 1 2 23.754 4000
+npn_canon_gpu all_20 1 2 1.970 4000
+npn_canon all_20 2 2 23.471 8000
+npn_canon_gpu all_20 2 2 2.081 8000
+npn_canon all_20 4 2 23.135 16000
+npn_canon_gpu all_20 4 2 2.488 16000
+npn_canon all_20 8 2 23.353 32000
+npn_canon_gpu all_20 8 2 4.425 32000
+npn_canon all_20 16 2 23.252 64000
+npn_canon_gpu all_20 16 2 8.552 64000
+npn_canon epfl_tt_16 1 3 1.531 4000
+npn_canon_gpu epfl_tt_16 1 3 0.104 4000
+npn_canon epfl_tt_16 2 3 1.547 8000
+npn_canon_gpu epfl_tt_16 2 3 0.121 8000
+npn_canon epfl_tt_16 4 3 1.538 16000
+npn_canon_gpu epfl_tt_16 4 3 0.142 16000
+npn_canon epfl_tt_16 8 3 1.550 32000
+npn_canon_gpu epfl_tt_16 8 3 0.169 32000
+npn_canon epfl_tt_16 16 3 1.542 64000
+npn_canon_gpu epfl_tt_16 16 3 0.213 64000
+npn_canon all_18 1 3 5.756 4000
+npn_canon_gpu all_18 1 3 0.365 4000
+npn_canon all_18 2 3 5.654 8000
+npn_canon_gpu all_18 2 3 0.393 8000
+npn_canon all_18 4 3 5.658 16000
+npn_canon_gpu all_18 4 3 0.442 16000
+npn_canon all_18 8 3 5.735 32000
+npn_canon_gpu all_18 8 3 0.519 32000
+npn_canon all_18 16 3 5.748 64000
+npn_canon_gpu all_18 16 3 0.953 64000
+npn_canon all_20 1 3 23.528 4000
+npn_canon_gpu all_20 1 3 2.003 4000
+npn_canon all_20 2 3 23.506 8000
+npn_canon_gpu all_20 2 3 2.617 8000
+npn_canon all_20 4 3 22.885 16000
+npn_canon_gpu all_20 4 3 2.924 16000
+npn_canon all_20 8 3 23.017 32000
+npn_canon_gpu all_20 8 3 4.201 32000
+npn_canon all_20 16 3 23.354 64000
+npn_canon_gpu all_20 16 3 8.914 64000
+# load_after 20.28 17.70 19.36

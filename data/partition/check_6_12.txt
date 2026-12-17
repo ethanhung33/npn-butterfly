@@ -1,0 +1,27 @@
+# partition_runs.sh 2026-11-21T13:32:54+08:00 host=eda42 load=13.07 19.22 20.25
+# ABC: testnpn -A 11, ABC_NPN_CANON (stock, NPN_FAST unset); ours: npn_canon, OMP_NUM_THREADS=16
+## K=6 load=13.07 19.22 20.25
+======== ABC command line "testnpn -A 11 data/epfl_tt_6.txt"
+Applying new cost-aware exact algorithm    to    12847 funcs of  6 vars...  Classes =     1253  Time =     0.02 sec
+# abc wall 0.10 s
+exact n=6 functions=12847 classes=1253 threads=16 sched=dynamic wall=0.004s cpu_sum=0.040s avg=3.1us max=0.7ms phaseReps/f=22.5 tied/f=1.31 cand/f=1.31 maxCand=32 parEnum=0 abl=none
+functions=12847 classes A=1253 B=1253 conflicts=0 SAME PARTITION
+## K=8 load=13.07 19.22 20.25
+======== ABC command line "testnpn -A 11 data/epfl_tt_8.txt"
+Applying new cost-aware exact algorithm    to    30099 funcs of  8 vars...  Classes =     7829  Time =     0.15 sec
+# abc wall 0.17 s
+exact n=8 functions=30099 classes=7829 threads=16 sched=dynamic wall=0.011s cpu_sum=0.156s avg=5.2us max=0.3ms phaseReps/f=52.5 tied/f=1.25 cand/f=1.28 maxCand=32 parEnum=0 abl=none
+functions=30099 classes A=7829 B=7829 conflicts=0 SAME PARTITION
+## K=10 load=13.07 19.22 20.25
+======== ABC command line "testnpn -A 11 data/epfl_tt_10.txt"
+Applying new cost-aware exact algorithm    to    39942 funcs of 10 vars...  Classes =    17430  Time =     0.92 sec
+# abc wall 0.98 s
+exact n=10 functions=39942 classes=17430 threads=16 sched=dynamic wall=0.033s cpu_sum=0.500s avg=12.5us max=0.6ms phaseReps/f=127.4 tied/f=1.25 cand/f=1.27 maxCand=96 parEnum=3 abl=none
+functions=39942 classes A=17430 B=17430 conflicts=0 SAME PARTITION
+## K=12 load=13.07 19.22 20.25
+======== ABC command line "testnpn -A 11 data/epfl_tt_12.txt"
+Applying new cost-aware exact algorithm    to    55349 funcs of 12 vars...  Classes =    26495  Time =     8.90 sec
+# abc wall 9.13 s
+exact n=12 functions=55349 classes=26495 threads=16 sched=dynamic wall=0.124s cpu_sum=1.960s avg=35.4us max=1.0ms phaseReps/f=320.9 tied/f=1.40 cand/f=1.50 maxCand=192 parEnum=41 abl=none
+functions=55349 classes A=26495 B=26495 conflicts=0 SAME PARTITION
+# done 2026-11-21T13:33:05+08:00

@@ -1,0 +1,8 @@
+# 2026-11-21T13:41:57+08:00 host=eda42 load=26.91 20.80 20.07
+# GEN_BIG_COUNTS=... gen_big 18 1000000 data/big/all_18.bin <20 EPFL aigs>; npn_canon (16 thr, NPN_HASH_OUT); npn_coverage.py
+K=18 cuts=329034 unique=70162 sampled=70162
+exact n=18 functions=70162 classes=41767 threads=16 sched=dynamic wall=5.882s cpu_sum=93.544s avg=1333.3us max=82.8ms phaseReps/f=6908.3 tied/f=1.55 cand/f=1.60 maxCand=768 parEnum=60 abl=none
+cuts=329034 unique=70162 npn_exact=41767
+cover50%: unique=511 exact_classes=181
+cover75%: unique=9405 exact_classes=2370
+cover90%: unique=37259 exact_classes=13577

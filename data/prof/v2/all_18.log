@@ -1,0 +1,3 @@
+exact n=18 functions=70162 classes=41767 threads=1 sched=dynamic wall=100.359s cpu_sum=99.756s avg=1421.8us max=87.4ms phaseReps/f=6908.3 tied/f=1.55 cand/f=1.58 maxCand=768 parEnum=0 abl=none pruned=37687
+symmetry: calls=77104 rounds/call=2.58 checks/call=39.6 singleton-clean=71.6% eflips/call=0.424
+profile (sum of stages 99.739s = 100.0% of cpu_sum): cofactor=0.7% symmetry=3.3% alloc=0.0% load=0.0% butterfly=41.2% phase=53.0% enum=1.8%

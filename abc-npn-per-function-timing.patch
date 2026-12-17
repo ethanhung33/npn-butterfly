@@ -1,0 +1,457 @@
+diff --git a/src/base/abci/abcNpn.c b/src/base/abci/abcNpn.c
+index 2329dbc..9bae92d 100644
+--- a/src/base/abci/abcNpn.c
++++ b/src/base/abci/abcNpn.c
+@@ -18,6 +18,7 @@
+ 
+ ***********************************************************************/
+ 
++#include <time.h>
+ #include "misc/extra/extra.h"
+ #include "misc/vec/vec.h"
+ 
+@@ -27,6 +28,10 @@
+ 
+ ABC_NAMESPACE_IMPL_START
+ 
++extern long long g_NpnEnumCount; // defined in dauCanon.c (experiment)
++extern long long g_NpnStage[6];
++extern long long g_NpnRP[2][4];
++
+ 
+ ////////////////////////////////////////////////////////////////////////
+ ///                        DECLARATIONS                              ///
+@@ -350,8 +355,15 @@ void Abc_TruthNpnPerform( Abc_TtStore_t * p, int NpnType, int fVerbose )
+     else if ( NpnType == 9 || NpnType == 10 || NpnType == 11 )
+     {
+ 		Abc_TtHieMan_t * pMan = Abc_TtHieManStart(p->nVars, 5);
++        // experiment: per-function wall time in ns, one per line, to $ABC_NPN_TIMES
++        FILE * pTimes = getenv("ABC_NPN_TIMES") ? fopen( getenv("ABC_NPN_TIMES"), "w" ) : NULL;
++        // experiment: per-function canonical form (hex, input order), one per line, to $ABC_NPN_CANON
++        FILE * pCanon = getenv("ABC_NPN_CANON") ? fopen( getenv("ABC_NPN_CANON"), "w" ) : NULL;
++        struct timespec ts0, ts1;
+ 		for ( i = 0; i < p->nFuncs; i++ )
+         {
++            if ( pTimes )
++                clock_gettime( CLOCK_MONOTONIC, &ts0 ), g_NpnEnumCount = 0, memset( g_NpnStage, 0, sizeof(g_NpnStage) ), memset( g_NpnRP, 0, sizeof(g_NpnRP) );
+             if ( fVerbose )
+                 printf( "%7d : ", i );
+             if ( NpnType == 9 )
+@@ -360,9 +372,23 @@ void Abc_TruthNpnPerform( Abc_TtStore_t * p, int NpnType, int fVerbose )
+                 uCanonPhase = Abc_TtCanonicizeWrap(Abc_TtCanonicizeAda, pMan, p->pFuncs[i], p->nVars, pCanonPerm, 1199); // -A 9, adjustable algorithm (exact)
+             else if ( NpnType == 11 )
+                 uCanonPhase = Abc_TtCanonicizeWrap(Abc_TtCanonicizeCA,  pMan, p->pFuncs[i], p->nVars, pCanonPerm,    1); // -A 10, new cost-aware exact algorithm
++            if ( pTimes )
++            {
++                clock_gettime( CLOCK_MONOTONIC, &ts1 );
++                fprintf( pTimes, "%lld %lld\n", (long long)(ts1.tv_sec - ts0.tv_sec) * 1000000000LL + (ts1.tv_nsec - ts0.tv_nsec), g_NpnEnumCount );
++                fseek( pTimes, -1, SEEK_CUR );
++                fprintf( pTimes, " %lld %lld %lld %lld %lld\n", g_NpnStage[0], g_NpnStage[1], g_NpnStage[2], g_NpnStage[3], g_NpnStage[4] );
++                fseek( pTimes, -1, SEEK_CUR );
++                fprintf( pTimes, " %lld %lld %lld %lld %lld %lld %lld %lld\n", g_NpnRP[0][0], g_NpnRP[0][1], g_NpnRP[0][2], g_NpnRP[0][3], g_NpnRP[1][0], g_NpnRP[1][1], g_NpnRP[1][2], g_NpnRP[1][3] );
++                fflush( pTimes );
++            }
++            if ( pCanon )
++                Extra_PrintHex( pCanon, (unsigned *)p->pFuncs[i], p->nVars ), fprintf( pCanon, "\n" );
+             if ( fVerbose )
+                 Extra_PrintHex( stdout, (unsigned *)p->pFuncs[i], p->nVars ), Abc_TruthNpnPrint(pCanonPerm, uCanonPhase, p->nVars), printf( "\n" );
+         }
++        if ( pTimes ) fclose( pTimes );
++        if ( pCanon ) fclose( pCanon );
+ 		Abc_TtHieManStop(pMan);
+     }
+     else if ( NpnType == 12 )
+diff --git a/src/opt/dau/dauCanon.c b/src/opt/dau/dauCanon.c
+index 25f78a2..290aa06 100644
+--- a/src/opt/dau/dauCanon.c
++++ b/src/opt/dau/dauCanon.c
+@@ -1477,6 +1477,7 @@ typedef struct Abc_TgMan_t_
+     int nGroups;                        // the number of tied groups
+     unsigned uPhase;                    // phase of each variable and the function
+     int fPhased;                        // if the phases of all the variables are determined
++    int nPVars;                         // phase-undetermined variables: pPerm[0..nPVars) (equals pGroup[0].nGVars unless NPN_INF splits group 0)
+     char pPerm[16];                     // permutation of variables, symmetric variables purged, for grouping
+     char pPermT[16];                    // permutation of variables, symmetric variables expanded, actual transformation for pTruth
+     char pPermTRev[16];                 // reverse permutation of pPermT
+@@ -1585,6 +1586,7 @@ static void Abc_TgInitMan(Abc_TgMan_t * pMan, word * pTruth, int nVars, int nAlg
+     pMan->uPhase = 0;
+     pMan->fPhased = 0;
+     pMan->nVars = pMan->nGVars = nVars;
++    pMan->nPVars = nVars;
+     pMan->nGroups = 1;
+     pMan->pGroup[0].iStart = 0;
+     pMan->pGroup[0].nGVars = nVars;
+@@ -1845,6 +1847,7 @@ static void Abc_TgCreateGroups(Abc_TgMan_t * pMan)
+ 
+     Abc_TgSplitGroup(pMan, pMan->pGroup, pStore);
+     pMan->fPhased = pStore[0] * 2 != nOnes;
++    pMan->nPVars = pMan->pGroup[0].nGVars;
+ }
+ 
+ /**Function*************************************************************
+@@ -1977,6 +1980,63 @@ static void Abc_TgPurgeSymmetry(Abc_TgMan_t * pMan, int fHigh)
+         assert(pMan->pGroup[0].iStart == 0);
+     }
+     pMan->nGVars -= sum;
++    pMan->nPVars = pMan->pGroup[0].nGVars;
++}
++
++// ---------------------------------------------------------------------------------------
++// Baseline: influence-aided canonical form (Zhang et al., ICCAD 2023), reimplemented from the
++// paper (no public code).  NPN_INF=1 (INF): after symmetry detection, split every tied group by the
++// Boolean influence of its variables, inf_i(f) = #{X : f(X) != f(X ^ e_i)} (phase- and
++// polarity-independent, permutation-equivariant); groups ordered by increasing influence (our
++// choice, as for the cofactor groups; the paper does not say).  Applied on the cost-aware (kappa_s)
++// path and, since influence does not depend on the phase, also after the reset of the kappa_t path.
++// NPN_INF=2 (INF+): as INF, but without the SCC coefficient vector S1: phases are selected by the
++// total SCC (S0) only, groups are not split by SCC before enumeration, and the kappa_t path (whose
++// permutation cost needs S1) is not used.  The phase-undetermined variables stay in
++// pPerm[0..nPVars) when group 0 is split.
++// NPN_INF=3 (INF+, second reading): S1 dropped from the phase selection only (the paper's sentence
++// "candidate phase assignments are selected through the single value S0"); groups are still split
++// by SCC before the permutation enumeration.  Reading 2 blows up on a few 16-input functions
++// (up to 1.2e8 candidates), so both are kept and reported.
++static int Abc_TgInfMode(void)
++{
++    static int m = -1;
++    if (m < 0) m = getenv("NPN_INF") ? atoi(getenv("NPN_INF")) : 0;
++    return m;
++}
++static void Abc_TgSplitGroupsByInf(Abc_TgMan_t * pMan)
++{
++    static ABC_THREAD_LOCAL word pTemp[1024];
++    int nVars = pMan->nVars, nWords = Abc_TtWordNum(nVars);
++    int pInfT[16], pInf[16], i, j, k, w;
++    char pPermT[16];
++    TiedGroup * pGrp;
++    // influence of every truth-table variable (the table is in expanded order)
++    for (i = 0; i < nVars; i++)
++    {
++        int c = 0;
++        Abc_TtCopy(pTemp, pMan->pTruth, nWords, 0);
++        Abc_TtFlip(pTemp, nWords, i);
++        for (w = 0; w < nWords; w++)
++            c += Abc_TtCountOnes(pTemp[w] ^ pMan->pTruth[w]);
++        if (nVars < 6)  // only the low 2^nVars bits are meaningful (both copies are replicated)
++            c >>= 6 - nVars;
++        pInfT[i] = c;
++    }
++    // one value per purged position (symmetric variables have equal influence)
++    for (i = j = 0; j < pMan->nGVars; j++)
++    {
++        pInf[j] = pInfT[i];
++        for (k = pMan->pPerm[j]; k >= 0; k = pMan->symLink[k])
++        {
++            assert(pInfT[i] == pInf[j]);
++            i++;
++        }
++    }
++    for (pGrp = pMan->pGroup; pGrp < pMan->pGroup + pMan->nGroups; pGrp++)
++        pGrp += Abc_TgSplitGroup(pMan, pGrp, pInf + pGrp->iStart);
++    Abc_TgExpendSymmetry(pMan, pPermT);
++    Abc_TgImplementPerm(pMan, pPermT);
+ }
+ 
+ int Abc_TgExpendSymmetry(Abc_TgMan_t * pMan, char * pDest)
+@@ -2011,6 +2071,7 @@ static void Abc_TgResetGroup(Abc_TgMan_t * pMan)
+     pMan->fPhased = 0;
+     pMan->nGroups = 1;
+     pMan->pGroup->nGVars = nGVars;
++    pMan->nPVars = nGVars;
+     Vec_IntClear(pMan->vPhase);
+ }
+ 
+@@ -2029,7 +2090,7 @@ static void Abc_TgResetGroup1(Abc_TgMan_t * pMan)
+     Abc_TgImplementPerm(pMan, pPermNew);
+     pMan->fPhased = 0;
+     pMan->nGroups = 1;
+-    pMan->nGVars = pMan->pGroup->nGVars = nSVars;
++    pMan->nGVars = pMan->pGroup->nGVars = pMan->nPVars = nSVars;
+     for (i = 0; i < pMan->nVars; i++)
+     {
+         pMan->pPerm[i] = pPermNew[i];
+@@ -2250,8 +2311,14 @@ static int grayFlip(unsigned a)
+         if (a & (1 << i))   return i;
+  }
+ 
++long long g_NpnEnumCount = 0;
++long long g_NpnStage[6];
++long long g_NpnRP[2][4]; // experiment, per RecordPhase mode: ns, n (phase vars), iterations, CalcScc calls // experiment: ns in init+groups, symmetry, simple enum, record phase, full enum
++#include <time.h>
++static inline long long NpnNow() { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000LL + t.tv_nsec; } // experiment: candidates compared (not thread-safe; single-threaded runs only)
+ static inline void Abc_TgSaveBest(Abc_TgMan_t * pMan, Abc_TgMan_t * pBest)
+ {
++    g_NpnEnumCount++;
+     if (Abc_TtCompareRev(pBest->pTruth, pMan->pTruth, Abc_TtWordNum(pMan->nVars)) == 1)
+         Abc_TgManCopy(pBest, pBest->pTruth, pMan);
+ }
+@@ -2259,7 +2326,7 @@ static inline void Abc_TgSaveBest(Abc_TgMan_t * pMan, Abc_TgMan_t * pBest)
+ static void Abc_TgPhaseEnumeration(Abc_TgMan_t * pMan, Abc_TgMan_t * pBest)
+ {
+     char pFGrps[16];
+-    int i, j, n = pMan->pGroup->nGVars;
++    int i, j, n = pMan->nPVars;
+ 
+     Abc_TgSaveBest(pMan, pBest);
+     if (pMan->fPhased) return;
+@@ -2372,7 +2439,7 @@ static void Abc_TgPermEnumerationScc(Abc_TgMan_t * pMan, Abc_TgMan_t * pBest)
+     static ABC_THREAD_LOCAL word pCopy[1024];
+     Abc_TgMan_t tgManCopy;
+     Abc_TgManCopy(&tgManCopy, pCopy, pMan);
+-    if (pMan->nAlgorithm > 1)
++    if (pMan->nAlgorithm > 1 && Abc_TgInfMode() != 2)  // INF+ drops the S1 split
+         Abc_TgSplitGroupsByScc(&tgManCopy);
+     Abc_TgFirstPermutation(&tgManCopy);
+     do {
+@@ -2383,7 +2450,7 @@ static void Abc_TgPermEnumerationScc(Abc_TgMan_t * pMan, Abc_TgMan_t * pBest)
+ static void Abc_TgReorderFGrps(Abc_TgMan_t * pMan)
+ {
+     char * pFGrps = pMan->pFGrps;
+-    int i, j, n = pMan->fPhased ? 0 : pMan->pGroup->nGVars;
++    int i, j, n = pMan->fPhased ? 0 : pMan->nPVars;
+ 
+     // sort by symPhase
+     for (i = 0; i < n; i++)
+@@ -2407,10 +2474,140 @@ typedef struct Abc_SccCost_t_ {
+     int cNeg, cPhase, cPerm;
+ } Abc_SccCost_t;
+ 
++
++// ---------------------------------------------------------------------------------------
++// Experiment: transform-based replacement for the phase enumeration in Abc_TgRecordPhase.
++// For g_x(y) = f(y ^ x), SCC(g_x) = sum_m f(m) * 2^popcount(m ^ x) is an XOR-convolution
++// with a product kernel, so all 2^nVars values T[x] come from one butterfly per variable
++// ((a,b) -> (a+2b, 2a+b)).  The SCC of the negative cofactor w.r.t. position q follows as
++// (2*T[x ^ (1<<q)] - T[x]) / 3.  No truth table is flipped or rescanned per phase.
++// NPN_FAST=1: use it; NPN_FAST=2: run both and abort on any difference.
++static int Abc_TgCompareCoef(int * pIn1, int * pIn2, int n);
++static int Abc_TgPermCostScc(Abc_TgMan_t * pMan, int *pScc);
++static void Abc_TgReorderFGrps(Abc_TgMan_t * pMan);
++static int ilog2(int n);
++static Abc_SccCost_t Abc_TgRecordPhaseFast(Abc_TgMan_t * pMan, int mode)
++{
++    static ABC_THREAD_LOCAL int T[1 << 16];
++    Vec_Int_t * vPhase = pMan->vPhase;
++    int i, j, k, v, n = pMan->nPVars;
++    int nVars = pMan->nVars, nMints = 1 << nVars;
++    int nStart = mode == 0 ? 1 : 0;
++    int nCoefs = pMan->nGVars + 2 - nStart;
++    int pScc[18], pMinScc[18], qPos[16], mask[16], X = 0;
++    TiedGroup * pGrp;
++    Abc_SccCost_t ret;
++    long long rp0 = NpnNow(), rpCalc = 0;
++
++    Abc_TgReorderFGrps(pMan);
++    // T[x] for all x
++    for (i = 0; i < nMints; i++)
++        T[i] = (int)((pMan->pTruth[i >> 6] >> (i & 63)) & 1);
++    for (v = 0; v < nVars; v++)
++        for (i = 0; i < nMints; i++)
++            if (!(i & (1 << v)))
++            {
++                int a = T[i], b = T[i | (1 << v)];
++                T[i] = a + 2 * b;
++                T[i | (1 << v)] = 2 * a + b;
++            }
++    // truth-table position of the first variable of each symmetric class (as in Abc_TgCalcScc)
++    for (i = j = 0; j < pMan->nGVars; j++)
++    {
++        qPos[j] = i;
++        for (k = pMan->pPerm[j]; k >= 0; k = pMan->symLink[k])
++            i++;
++    }
++    // XOR mask applied to the truth table by flipping each candidate group
++    for (j = 0; j < n; j++)
++    {
++        mask[j] = 0;
++        for (k = pMan->pFGrps[j]; k >= 0; k = pMan->symLink[k])
++            if (pMan->symPhase[k])
++                mask[j] ^= 1 << pMan->pPermTRev[k];
++    }
++#define NPN_FAST_COEFS(pOut) do { \
++        for (j = 0; j < pMan->nGVars; j++) \
++            (pOut)[2 + j] = (2 * T[X ^ (1 << qPos[j])] - T[X]) / 3; \
++        for (pGrp = pMan->pGroup; pGrp < pMan->pGroup + pMan->nGroups; pGrp++) { \
++            int vb = pGrp->iStart, ve = vb + pGrp->nGVars, ii, jj; \
++            for (ii = vb + 1; ii < ve; ii++) { \
++                int a = (pOut)[2 + ii]; \
++                for (jj = ii; jj > vb && (pOut)[2 + jj - 1] > a; jj--) \
++                    (pOut)[2 + jj] = (pOut)[2 + jj - 1]; \
++                (pOut)[2 + jj] = a; \
++            } \
++        } \
++    } while (0)
++
++    pMinScc[1] = T[0];
++    NPN_FAST_COEFS(pMinScc);
++    pMinScc[0] = mode == 0 ? 0 : Abc_TgPermCostScc(pMan, pMinScc + 2);
++    Vec_IntPush(vPhase, 0);
++    for (i = 0; (j = grayFlip(i)) < n; i++)
++    {
++        X ^= mask[j];
++        pScc[1] = T[X];
++        if (mode == 0 && pScc[1] > pMinScc[1]) continue;
++        rpCalc++;
++        NPN_FAST_COEFS(pScc);
++        if (mode > 0)
++            pScc[0] = Abc_TgPermCostScc(pMan, pScc + 2);
++        if (Abc_TgCompareCoef(pScc + nStart, pMinScc + nStart, nCoefs) < 0)
++        {
++            memcpy(pMinScc + nStart, pScc + nStart, nCoefs * sizeof(int));
++            Vec_IntClear(vPhase);
++        }
++        if (Abc_TgCompareCoef(pScc + nStart, pMinScc + nStart, nCoefs) == 0)
++            Vec_IntPush(vPhase, grayCode(i+1));
++    }
++    g_NpnRP[mode][0] += NpnNow() - rp0; g_NpnRP[mode][1] = n; g_NpnRP[mode][2] += i; g_NpnRP[mode][3] += rpCalc;
++    ret.cNeg = n;
++    ret.cPhase = ilog2(Vec_IntSize(vPhase));
++    ret.cPerm = Abc_TgPermCostScc(pMan, pMinScc + 2);
++    return ret;
++}
++static Abc_SccCost_t Abc_TgRecordPhaseOrig(Abc_TgMan_t * pMan, int mode);
++static int Abc_TgRecordPhase1(Abc_TgMan_t * pMan);
+ static Abc_SccCost_t Abc_TgRecordPhase(Abc_TgMan_t * pMan, int mode)
++{
++    static int fFast = -1;
++    if (Abc_TgInfMode() >= 2)  // INF+: candidate phases by the total SCC (S0) only
++    {
++        Abc_SccCost_t r = { 0, 0, 0 };
++        r.cPhase = Abc_TgRecordPhase1(pMan);
++        return r;
++    }
++    if (fFast < 0) fFast = getenv("NPN_FAST") ? atoi(getenv("NPN_FAST")) : 0;
++    if (fFast == 0 || pMan->fPhased || pMan->nVars < 6)
++        return Abc_TgRecordPhaseOrig(pMan, mode);
++    if (fFast == 1)
++        return Abc_TgRecordPhaseFast(pMan, mode);
++    {   // compare: run the original, save its phase list, rerun fast, check equality
++        Abc_SccCost_t r0, r1;
++        int i, nSave, * pSave;
++        int nBefore = Vec_IntSize(pMan->vPhase);
++        r0 = Abc_TgRecordPhaseOrig(pMan, mode);
++        nSave = Vec_IntSize(pMan->vPhase);
++        pSave = (int *)malloc(sizeof(int) * nSave);
++        memcpy(pSave, Vec_IntArray(pMan->vPhase), sizeof(int) * nSave);
++        Vec_IntShrink(pMan->vPhase, nBefore);
++        r1 = Abc_TgRecordPhaseFast(pMan, mode);
++        if (r0.cNeg != r1.cNeg || r0.cPhase != r1.cPhase || r0.cPerm != r1.cPerm ||
++            nSave != Vec_IntSize(pMan->vPhase) || memcmp(pSave, Vec_IntArray(pMan->vPhase), sizeof(int) * nSave))
++        {
++            printf("NPN_FAST MISMATCH: mode %d nVars %d sizes %d vs %d\n", mode, pMan->nVars, nSave, Vec_IntSize(pMan->vPhase));
++            abort();
++        }
++        for (i = 0; i < 1; i++) g_NpnStage[5]++;  // number of verified calls
++        free(pSave);
++        return r1;
++    }
++}
++static Abc_SccCost_t Abc_TgRecordPhaseOrig(Abc_TgMan_t * pMan, int mode)
+ {
+     Vec_Int_t * vPhase = pMan->vPhase;
+-    int i, j, n = pMan->pGroup->nGVars;
++    int i, j, n = pMan->nPVars;
+     int nStart = mode == 0 ? 1 : 0;
+     int nCoefs = pMan->nGVars + 2 - nStart;
+     int pScc[18], pMinScc[18];
+@@ -2425,6 +2622,7 @@ static Abc_SccCost_t Abc_TgRecordPhase(Abc_TgMan_t * pMan, int mode)
+         return ret;
+     }
+ 
++    long long rp0 = NpnNow(), rpCalc = 0;
+     Abc_TgReorderFGrps(pMan);
+     pMinScc[1] = Abc_TtScc(pMan->pTruth, pMan->nVars);
+     Abc_TgCalcScc(pMan, pMinScc + 2, 1);
+@@ -2435,6 +2633,7 @@ static Abc_SccCost_t Abc_TgRecordPhase(Abc_TgMan_t * pMan, int mode)
+         Abc_TgFlipSymGroupByVar(pMan, pMan->pFGrps[j]);
+         pScc[1] = Abc_TtScc(pMan->pTruth, pMan->nVars);
+         if (mode == 0 && pScc[1] > pMinScc[1]) continue;
++        rpCalc++;
+         Abc_TgCalcScc(pMan, pScc + 2, 1);
+         if (mode > 0)
+             pScc[0] = Abc_TgPermCostScc(pMan, pScc + 2);
+@@ -2448,6 +2647,7 @@ static Abc_SccCost_t Abc_TgRecordPhase(Abc_TgMan_t * pMan, int mode)
+     }
+     Abc_TgFlipSymGroupByVar(pMan, pMan->pFGrps[n - 1]);
+ 
++    g_NpnRP[mode][0] += NpnNow() - rp0; g_NpnRP[mode][1] = n; g_NpnRP[mode][2] += i; g_NpnRP[mode][3] += rpCalc;
+     ret.cNeg = n;
+     ret.cPhase = ilog2(Vec_IntSize(vPhase));
+     ret.cPerm = Abc_TgPermCostScc(pMan, pMinScc + 2);
+@@ -2457,7 +2657,7 @@ static Abc_SccCost_t Abc_TgRecordPhase(Abc_TgMan_t * pMan, int mode)
+ static int Abc_TgRecordPhase1(Abc_TgMan_t * pMan)   // for AdjSE
+ {
+     Vec_Int_t * vPhase = pMan->vPhase;
+-    int i, j, n = pMan->pGroup->nGVars;
++    int i, j, n = pMan->nPVars;
+     //int nCoefs = pMan->nGVars + 2;
+     int nScc, nMinScc;
+ 
+@@ -2487,7 +2687,7 @@ static int Abc_TgRecordPhase1(Abc_TgMan_t * pMan)   // for AdjSE
+ static void Abc_TgPhaseEnumerationScc(Abc_TgMan_t * pMan, Abc_TgMan_t * pBest)
+ {
+     Vec_Int_t * vPhase = pMan->vPhase;
+-    int i, j, n = pMan->pGroup->nGVars;
++    int i, j, n = pMan->nPVars;
+     int ph0 = 0, ph, flp;
+     static ABC_THREAD_LOCAL word pCopy[1024];
+     Abc_TgMan_t tgManCopy;
+@@ -2554,7 +2754,7 @@ static int Abc_TgEnumerationCost(Abc_TgMan_t * pMan)
+         c.cPerm += log2fn[(int)pMan->pGroup[i].nGVars];
+ 
+     c.cPhase = pMan->fPhased ? 0
+-             : pMan->nAlgorithm == 0 ? pMan->pGroup->nGVars
++             : pMan->nAlgorithm == 0 ? pMan->nPVars
+              : Abc_TgRecordPhase1(pMan);
+ 
+     // coefficients computed by linear regression
+@@ -2658,32 +2858,48 @@ unsigned Abc_TtCanonicizeCA(Abc_TtHieMan_t * p, word * pTruth, int nVars, char *
+     assert(nVars <= 16);
+     assert(p != NULL);
+     if (Abc_TtHieRetrieveOrInsert(p, -5, pTruth, pTruth) > 0) return fHash;
++    long long t0 = NpnNow(), t1;
+     Abc_TgInitMan(&tgMan, pTruth, nVars, 2, p->vPhase);
+ 
+     Abc_TgCreateGroups(&tgMan);
+     if (p && Abc_TtHieRetrieveOrInsert(p, -4, pTruth, pTruth) > 0) return fHash;
++    t1 = NpnNow(); g_NpnStage[0] += t1 - t0; t0 = t1;
+     Abc_TgPurgeSymmetry(&tgMan, 1);
+ 
+     Abc_TgExpendSymmetry(&tgMan, pCanonPerm);
+     Abc_TgImplementPerm(&tgMan, pCanonPerm);
+     assert(Abc_TgCannonVerify(&tgMan));
++    if (Abc_TgInfMode())
++    {
++        Abc_TgSplitGroupsByInf(&tgMan);
++        Abc_TgExpendSymmetry(&tgMan, pCanonPerm);
++        assert(Abc_TgCannonVerify(&tgMan));
++    }
+ 
++    t1 = NpnNow(); g_NpnStage[1] += t1 - t0; t0 = t1;
+     if (Abc_TtHieRetrieveOrInsert(p, -3, pTruth, pTruth) > 0) return fHash;
+     Abc_TgManCopy(&tgManCopy, pCopy, &tgMan);
+     Abc_TgSimpleEnumeration(&tgMan);
++    t1 = NpnNow(); g_NpnStage[2] += t1 - t0; t0 = t1;
+     if (Abc_TtHieRetrieveOrInsert(p, -2, pTruth, pTruth) > 0) return fHash;
+     Abc_TgManCopy(&tgMan, pTruth, &tgManCopy);
+     Abc_TtFill(pTruth, nWords);
+ 
+     assert(Abc_TgCannonVerify(&tgManCopy));
+     sc = Abc_TgRecordPhase(&tgManCopy, 0);
+-    if (fCA && Abc_SccEnumCost(&tgManCopy, sc) > Abc_SccPhaseCost(&tgManCopy))
++    // experiment: NPN_FORCE_CA=1 always selects the cost-aware form (kappa_t); a constant
++    // criterion is trivially NPN-invariant, so the result is still a canonical form (Theorem 3 of Zhou et al.)
++    if (fCA && Abc_TgInfMode() < 2 && ((getenv("NPN_FORCE_CA") && atoi(getenv("NPN_FORCE_CA"))) || Abc_SccEnumCost(&tgManCopy, sc) > Abc_SccPhaseCost(&tgManCopy)))
+     {
+         Abc_TgResetGroup(&tgManCopy);
++        if (Abc_TgInfMode())
++            Abc_TgSplitGroupsByInf(&tgManCopy);
+         sc = Abc_TgRecordPhase(&tgManCopy, 1);
+         fHard = 1 << 28;
+     }
++    t1 = NpnNow(); g_NpnStage[3] += t1 - t0; t0 = t1;
+     Abc_TgFullEnumeration(&tgManCopy, &tgMan);
++    t1 = NpnNow(); g_NpnStage[4] += t1 - t0; t0 = t1;
+     Abc_TtHieRetrieveOrInsert(p, -1, pTruth, pTruth);
+     memcpy(pCanonPerm, tgMan.pPermT, sizeof(char) * nVars);
+ 

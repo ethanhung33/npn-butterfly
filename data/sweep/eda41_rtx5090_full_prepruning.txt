@@ -1,0 +1,17 @@
+# host eda41  date 2026-11-21T15:13:05+08:00
+# cpu AMD EPYC 9755 128-Core Processor  logical_cpus 256
+# gpu NVIDIA GeForce RTX 5090, 610.57.04, 32607 MiB
+# nvcc Build cuda_13.1.r13.1/compiler.37061995_0
+# g++ g++ (GCC) 14.2.1 20250110 (Red Hat 14.2.1-7)
+# load_before 3.26 4.48 13.16
+# impl dataset threads rep wall_s
+npn_canon all_18 1 1 98.053
+npn_canon_gpu all_18 1 1 5.654
+npn_canon all_18 2 1 49.004
+npn_canon_gpu all_18 2 1 3.088
+npn_canon all_18 4 1 24.782
+npn_canon_gpu all_18 4 1 1.688
+npn_canon all_18 8 1 12.273
+npn_canon_gpu all_18 8 1 1.073
+npn_canon all_18 16 1 6.193
+npn_canon_gpu all_18 16 1 1.013

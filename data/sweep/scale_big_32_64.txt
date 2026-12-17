@@ -1,0 +1,24 @@
+# host eda41  date 2026-12-09T09:26:40+08:00
+# cpu AMD EPYC 9755 128-Core Processor  logical_cpus 256
+# g++ g++ (GCC) 14.2.1 20250110 (Red Hat 14.2.1-7)
+# load_before 47.52 50.29 54.87  (top idle ~86% at start)
+# CPU only (npn_canon), schedule(dynamic,1); columns: impl dataset threads rep wall_s load1
+npn_canon all_18 32 1 3.228 47.48
+npn_canon all_18 48 1 2.262 51.29
+npn_canon all_18 64 1 1.804 51.29
+npn_canon all_20 32 1 14.235 57.68
+npn_canon all_20 48 1 9.936 64.35
+npn_canon all_20 64 1 7.862 69.28
+npn_canon all_18 32 2 3.179 69.42
+npn_canon all_18 48 2 2.240 69.42
+npn_canon all_18 64 2 1.784 72.51
+npn_canon all_20 32 2 14.012 73.07
+npn_canon all_20 48 2 9.895 74.88
+npn_canon all_20 64 2 7.720 80.00
+npn_canon all_18 32 3 3.170 79.12
+npn_canon all_18 48 3 2.198 79.12
+npn_canon all_18 64 3 1.748 75.67
+npn_canon all_20 32 3 13.960 72.52
+npn_canon all_20 48 3 9.807 72.72
+npn_canon all_20 64 3 7.762 74.30
+# load_after 74.30 61.44 58.37

@@ -1,0 +1,6 @@
+# mode infpb (NPN_INF=3) file data/mcnc/mcnc_tt_16.txt host eda41 start 2026-12-08T21:11:12+08:00
+# cpu AMD EPYC 9755 128-Core Processor load_before 61.06 79.36 91.54
+# abc 95fa450 Improvements to sprove + abc-npn-per-function-timing.patch
+======== ABC command line "testnpn -A 11 data/mcnc/mcnc_tt_16.txt"
+# end 2026-12-08T21:34:20+08:00 load_after 32.98 37.16 54.00
+# KILLED by user decision at 2026-12-08T21:34 after 3476/11485 functions (function #3477 ran >7 min; #3140 took 765.5 s with 110,592,000 candidates vs ABC stock 33.1 s / 1,105,920). INF+ total so far 829.4 s vs ABC 165.3 s on the same functions. Not used.

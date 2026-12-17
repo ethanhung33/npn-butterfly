@@ -1,0 +1,99 @@
+# weak scaling, functions per thread: data/epfl_tt_16.txt:4000 data/big/sample_18.bin:180 data/big/sample_20.bin:180
+# host eda41  date 2026-11-19T10:58:54+08:00
+# cpu AMD EPYC 9755 128-Core Processor  logical_cpus 256
+# gpu NVIDIA GeForce RTX 5090, 610.57.04, 32607 MiB
+# nvcc Build cuda_13.1.r13.1/compiler.37061995_0
+# g++ g++ (GCC) 14.2.1 20250110 (Red Hat 14.2.1-7)
+# load_before 1.46 1.75 2.37
+# impl dataset threads rep wall_s functions
+npn_canon epfl_tt_16 1 1 1.432 4000
+npn_canon_gpu epfl_tt_16 1 1 0.094 4000
+npn_canon epfl_tt_16 2 1 1.435 8000
+npn_canon_gpu epfl_tt_16 2 1 0.109 8000
+npn_canon epfl_tt_16 4 1 1.508 16000
+npn_canon_gpu epfl_tt_16 4 1 0.134 16000
+npn_canon epfl_tt_16 8 1 1.515 32000
+npn_canon_gpu epfl_tt_16 8 1 0.161 32000
+npn_canon epfl_tt_16 16 1 1.540 64000
+npn_canon_gpu epfl_tt_16 16 1 0.210 64000
+npn_canon sample_18 1 1 0.339 180
+npn_canon_gpu sample_18 1 1 0.018 180
+npn_canon sample_18 2 1 0.315 360
+npn_canon_gpu sample_18 2 1 0.022 360
+npn_canon sample_18 4 1 0.272 720
+npn_canon_gpu sample_18 4 1 0.023 720
+npn_canon sample_18 8 1 0.282 1440
+npn_canon_gpu sample_18 8 1 0.030 1440
+npn_canon sample_18 16 1 0.286 2880
+npn_canon_gpu sample_18 16 1 0.050 2880
+npn_canon sample_20 1 1 0.971 180
+npn_canon_gpu sample_20 1 1 0.067 180
+npn_canon sample_20 2 1 0.974 360
+npn_canon_gpu sample_20 2 1 0.071 360
+npn_canon sample_20 4 1 1.023 720
+npn_canon_gpu sample_20 4 1 0.076 720
+npn_canon sample_20 8 1 1.052 1440
+npn_canon_gpu sample_20 8 1 0.105 1440
+npn_canon sample_20 16 1 1.159 2880
+npn_canon_gpu sample_20 16 1 0.241 2880
+npn_canon epfl_tt_16 1 2 1.497 4000
+npn_canon_gpu epfl_tt_16 1 2 0.092 4000
+npn_canon epfl_tt_16 2 2 1.521 8000
+npn_canon_gpu epfl_tt_16 2 2 0.111 8000
+npn_canon epfl_tt_16 4 2 1.525 16000
+npn_canon_gpu epfl_tt_16 4 2 0.131 16000
+npn_canon epfl_tt_16 8 2 1.531 32000
+npn_canon_gpu epfl_tt_16 8 2 0.159 32000
+npn_canon epfl_tt_16 16 2 1.540 64000
+npn_canon_gpu epfl_tt_16 16 2 0.207 64000
+npn_canon sample_18 1 2 0.249 180
+npn_canon_gpu sample_18 1 2 0.018 180
+npn_canon sample_18 2 2 0.239 360
+npn_canon_gpu sample_18 2 2 0.022 360
+npn_canon sample_18 4 2 0.250 720
+npn_canon_gpu sample_18 4 2 0.022 720
+npn_canon sample_18 8 2 0.288 1440
+npn_canon_gpu sample_18 8 2 0.029 1440
+npn_canon sample_18 16 2 0.272 2880
+npn_canon_gpu sample_18 16 2 0.050 2880
+npn_canon sample_20 1 2 1.738 180
+npn_canon_gpu sample_20 1 2 0.059 180
+npn_canon sample_20 2 2 1.488 360
+npn_canon_gpu sample_20 2 2 0.278 360
+npn_canon sample_20 4 2 1.265 720
+npn_canon_gpu sample_20 4 2 0.193 720
+npn_canon sample_20 8 2 1.175 1440
+npn_canon_gpu sample_20 8 2 0.168 1440
+npn_canon sample_20 16 2 1.103 2880
+npn_canon_gpu sample_20 16 2 0.238 2880
+npn_canon epfl_tt_16 1 3 1.523 4000
+npn_canon_gpu epfl_tt_16 1 3 0.094 4000
+npn_canon epfl_tt_16 2 3 1.532 8000
+npn_canon_gpu epfl_tt_16 2 3 0.112 8000
+npn_canon epfl_tt_16 4 3 1.527 16000
+npn_canon_gpu epfl_tt_16 4 3 0.132 16000
+npn_canon epfl_tt_16 8 3 1.547 32000
+npn_canon_gpu epfl_tt_16 8 3 0.160 32000
+npn_canon epfl_tt_16 16 3 1.537 64000
+npn_canon_gpu epfl_tt_16 16 3 0.208 64000
+npn_canon sample_18 1 3 0.197 180
+npn_canon_gpu sample_18 1 3 0.016 180
+npn_canon sample_18 2 3 0.223 360
+npn_canon_gpu sample_18 2 3 0.021 360
+npn_canon sample_18 4 3 0.286 720
+npn_canon_gpu sample_18 4 3 0.021 720
+npn_canon sample_18 8 3 0.266 1440
+npn_canon_gpu sample_18 8 3 0.029 1440
+npn_canon sample_18 16 3 0.262 2880
+npn_canon_gpu sample_18 16 3 0.049 2880
+npn_canon sample_20 1 3 0.939 180
+npn_canon_gpu sample_20 1 3 0.057 180
+npn_canon sample_20 2 3 0.963 360
+npn_canon_gpu sample_20 2 3 0.067 360
+npn_canon sample_20 4 3 1.170 720
+npn_canon_gpu sample_20 4 3 0.115 720
+npn_canon sample_20 8 3 1.231 1440
+npn_canon_gpu sample_20 8 3 0.183 1440
+npn_canon sample_20 16 3 1.230 2880
+npn_canon_gpu sample_20 16 3 0.236 2880
+# load_after 3.73 2.35 2.50

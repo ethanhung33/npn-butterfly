@@ -1,0 +1,18 @@
+# host eda41  date 2026-12-08T10:04:45+08:00
+# gpu NVIDIA GeForce RTX 5090, 610.57.04
+# load_before 34.47 33.22 29.65
+# npn_canon_gpu, 16 host threads, GPU 0, all_20 (74,882 functions); byenum/bycand = reorder.py on data/prof/v2/all_20.txt, heaviest first
+# order rep wall_s finish_s blocked_s classes
+file 1 6.288 1.856 2.108 45604
+random 1 11.134 7.205 1.116 45604
+byenum 1 6.061 1.251 2.374 45604
+bycand 1 5.800 1.222 2.528 45604
+file 2 6.320 1.863 2.179 45604
+random 2 10.746 7.163 1.187 45604
+byenum 2 5.655 1.154 2.561 45604
+bycand 2 5.849 1.224 2.489 45604
+file 3 6.240 1.860 2.082 45604
+random 3 11.220 7.242 1.066 45604
+byenum 3 5.910 1.275 2.450 45604
+bycand 3 6.428 1.239 2.526 45604
+# load_after 41.66 36.46 31.34

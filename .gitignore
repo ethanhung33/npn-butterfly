@@ -1,0 +1,25 @@
+# Third-party code (fetched by setup_third_party.sh)
+third_party/
+
+# Build outputs
+gen_tt
+gen_big
+gen_classes
+npn_canon
+npn_canon_prof
+npn_canon_gpu
+npn_ties
+abdollahi
+bdd_size
+small_ref
+*.o
+__pycache__/
+
+# Generated benchmark inputs (gen_data.sh) and scratch outputs
+data/epfl_tt_*.txt
+data/big/*.bin
+data/big/gen_*.log
+data/mcnc/mcnc_tt_16.txt
+*.hash
+!data/**/*.hash
+figs/
